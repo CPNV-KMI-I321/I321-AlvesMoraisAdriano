@@ -1,28 +1,34 @@
-import * as Ingredient from '../entities/Ingredient.js';
-import { fail, validateId, validateIngredient } from '../validation.js';
+import * as service from '../services/ingredientsService.js';
 
+// GET /api/ingredients
 export function list(req, res) {
-  res.json(Ingredient.findAll());
+  res.json(service.list());
 }
 
+// GET /api/ingredients/:id
 export function get(req, res) {
-  const ingredient = Ingredient.findById(validateId(req.params.id));
-  if (!ingredient) fail(404, 'Ingredient introuvable.');
-  res.json(ingredient);
+  res.json(service.get(req.params.id));
 }
 
+// POST /api/ingredients
 export function create(req, res) {
-  const ingredient = Ingredient.create(validateIngredient(req.body));
-  res.location(`/api/ingredients/${ingredient.id}`).status(201).json(ingredient);
+  const ingredient = service.create(req.body);
+
+  // Retourner HTTP 201 avec l'en-tête Location.
+  res.location(`/api/ingredients/${ingredient.id}`)
+      .status(201)
+      .json(ingredient);
 }
 
+// PUT /api/ingredients/:id
 export function update(req, res) {
-  const id = validateId(req.params.id);
-  if (!Ingredient.findById(id)) fail(404, 'Ingredient introuvable.');
-  res.json(Ingredient.update(id, validateIngredient(req.body)));
+  res.json(service.update(req.params.id, req.body));
 }
 
+// DELETE /api/ingredients/:id
 export function remove(req, res) {
-  if (!Ingredient.remove(validateId(req.params.id))) fail(404, 'Ingredient introuvable.');
+  service.remove(req.params.id);
+
+  // Retourner HTTP 204 sans contenu.
   res.sendStatus(204);
 }
