@@ -1,22 +1,30 @@
-# Foodtruck — Starter 3
+# Foodtruck — Starter 4
 
-Dépôt : `I321-StarterCode-3`. La branche `main` contient le starter. Ce dossier est un point de départ à compléter, pas le corrigé.
+Dépôt : `I321-StarterCode-4`. La branche `main` contient le starter. Ce dossier est un point de départ à compléter, pas le corrigé.
 Installer Node.js **24 LTS** et Git. Le cours et les consignes restent en français.
 
 ## Démarrer
 
 ```sh
-git clone https://github.com/CPNV-KMI-I321/I321-StarterCode-3.git
-cd I321-StarterCode-3
+git clone https://github.com/CPNV-KMI-I321/I321-StarterCode-4.git
+cd I321-StarterCode-4
 ```
 
 ```sh
-npm ci
-npm start
+npm run setup
 ```
 
-API : http://localhost:3000 ; Swagger : http://localhost:3000/docs.
-`npm run dev` redémarre le serveur lors des modifications.
+Puis, dans deux terminaux :
+
+```sh
+npm run start:ingredients
+```
+
+```sh
+npm run start:pizzas
+```
+
+Swagger Ingrédients : http://localhost:3002/docs ; Swagger Pizzas : http://localhost:3001/docs.
 
 Les routes et leur JSON attendu sont décrits dans Swagger. Les bases SQLite sont créées automatiquement.
 Pour personnaliser la configuration, copier le `.env.example` de chaque application vers `.env` dans le même dossier.
@@ -24,27 +32,27 @@ Les chemins de base sont relatifs au dossier de l'application. Ne pas reprendre 
 
 ## À réaliser
 
-Le monolithe de l'étape 2 fonctionne. Les deux ressources sont encore indépendantes.
-Les fichiers Services et PizzaComposition sont des squelettes : ils ne sont pas encore appelés par les contrôleurs.
-Leur code TODO répondra 501 une fois branché. La validation de `ingredientIds` et le contrat Swagger cible sont fournis.
+La structure des deux API et les transactions locales sont fournies, à partir du comportement de l'étape 3.
+Le seul appel interservices est à compléter dans `pizzas-api/src/clients/ingredientsClient.js`.
+Sans cet appel, créer ou modifier une pizza répond **501** ; les lectures et le CRUD Ingrédients fonctionnent.
 
-1. Déplacer la logique des contrôleurs dans `src/services/pizzasService.js` et `ingredientsService.js`.
-2. Faire déléguer les contrôleurs aux services ; conserver req/res dans les contrôleurs.
-3. Ajouter un nom de pizza unique (index SQLite NOCASE).
-4. Créer la table `pizza_ingredients` : clé primaire composée, clés étrangères et suppression en cascade côté pizza.
-5. Compléter `src/entities/PizzaComposition.js` et `Pizza.findByName`.
-6. Une pizza doit contenir au moins un ingrédient ; tous les identifiants doivent exister et être distincts.
-7. Créer et modifier la pizza et sa composition dans une transaction SQLite synchrone : BEGIN IMMEDIATE, COMMIT ou ROLLBACK.
-8. Une suppression d'ingrédient utilisé doit répondre 409 ; un nom de pizza déjà utilisé aussi.
-9. Produire un MCD/MLD N à N et la séquence de création avec ses cas d'erreur.
+1. Pour chaque identifiant, appeler `GET /api/ingredients/:id` avec `fetch`.
+2. Lire l'URL depuis `INGREDIENTS_API_URL` (par défaut http://localhost:3002).
+3. Appliquer `HTTP_TIMEOUT_MS` (par défaut 2000) avec AbortSignal.timeout.
+4. Transformer 404 en erreur métier 400, et une panne, un timeout ou une réponse invalide en 503.
+5. Vérifier que le JSON reçu contient l'identifiant demandé.
+6. Ne jamais accéder à la base Ingrédients depuis Pizzas, ni garder une transaction SQL ouverte pendant un appel HTTP.
+7. Dessiner les composants et la séquence avec la frontière réseau et les erreurs.
 
-Les services doivent aussi restituer `ingredientIds` dans les lectures de pizzas.
-Créer les ingrédients avant les pizzas. Le prix reste saisi, sans calcul automatique.
-Utiliser la nouvelle base `data/starter-3.sqlite` : les anciennes pizzas n'avaient pas de composition.
+Commencer par lire `pizzas-api/src/services/pizzasService.js` pour voir où le client est appelé.
+Créer d'abord un ingrédient (`{"name":"Tomate","price":1}`), puis une pizza :
 
 ```json
 {"name":"Margherita","price":14.5,"ingredientIds":[1]}
 ```
+
+Tester aussi une création quand seul Pizzas est démarré : le résultat final attendu est 503.
+La suppression distribuée des ingrédients n'est pas traitée dans ce laboratoire.
 
 ## Vérifier son travail
 

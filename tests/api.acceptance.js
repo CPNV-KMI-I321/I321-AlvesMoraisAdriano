@@ -3,21 +3,31 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 
 process.env.DB_PATH = ':memory:';
-const { default: app } = await import('../src/app.js');
-const { db } = await import('../src/config/database.js');
+const { default: app } = await import('../pizzas-api/src/app.js');
+const { db } = await import('../pizzas-api/src/config/database.js');
+const { default: ingredientsApp } = await import('../ingredients-api/src/app.js');
+const { db: ingredientsDb } = await import('../ingredients-api/src/config/database.js');
+let ingredientServer;
+let ingredientBase;
 let server;
 let base;
 before(async () => {
+  ingredientServer = ingredientsApp.listen(0, '127.0.0.1');
+  await once(ingredientServer, 'listening');
+  ingredientBase = `http://127.0.0.1:${ingredientServer.address().port}`;
+  process.env.INGREDIENTS_API_URL = ingredientBase;
   server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   base = `http://127.0.0.1:${server.address().port}`;
 });
 after(async () => {
   await new Promise(resolve => server.close(resolve));
+  await new Promise(resolve => ingredientServer.close(resolve));
   db.close();
+  ingredientsDb.close();
 });
 async function request(path, method = 'GET', body) {
-  return fetch(base + path, { method,
+  return fetch((path.startsWith('/api/ingredients') ? ingredientBase : base) + path, { method,
     headers: { 'Content-Type': 'application/json' },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
 }

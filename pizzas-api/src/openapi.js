@@ -9,15 +9,6 @@ const pizza = {
     imageUrl: { type: 'string', nullable: true, example: 'https://example.com/pizza.jpg' }
   }
 };
-const ingredient = {
-  type: 'object', required: ['name', 'price'],
-  properties: {
-    id: { type: 'integer', readOnly: true },
-    name: { type: 'string', minLength: 1, maxLength: 100, example: 'Mozzarella' },
-    price: { type: 'number', minimum: 0, example: 2 }
-  }
-};
-
 function crudPaths(resource, schema) {
   const content = { 'application/json': { schema } };
   const body = { required: true, content };
@@ -45,6 +36,6 @@ function crudPaths(resource, schema) {
 }
 
 export default {
-  openapi: '3.0.3', info: { title: 'Foodtruck API', version: '3.0.0' },
-  paths: { ...crudPaths('pizzas', pizza), ...crudPaths('ingredients', ingredient) }
+  openapi: '3.0.3', info: { title: 'Foodtruck API', version: '4.0.0' },
+  paths: { ...crudPaths('pizzas', pizza) }
 };

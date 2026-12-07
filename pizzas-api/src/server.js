@@ -1,6 +1,6 @@
 import app from './app.js';
 
-const port = Number(process.env.PORT || 3000);
+const port = Number(process.env.PORT || 3001);
 const server = app.listen(port, '0.0.0.0', () => {
   console.log(`API : http://localhost:${port}/api/pizzas`);
   console.log(`Swagger : http://localhost:${port}/docs`);
