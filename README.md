@@ -1,13 +1,13 @@
-# Foodtruck — Starter 4
+# Foodtruck — Starter 5
 
-Dépôt : `I321-StarterCode-4`. La branche `main` contient le starter. Ce dossier est un point de départ à compléter, pas le corrigé.
+Dépôt : `I321-StarterCode-5`. La branche `main` contient le starter. Ce dossier est un point de départ à compléter, pas le corrigé.
 Installer Node.js **24 LTS** et Git. Le cours et les consignes restent en français.
 
 ## Démarrer
 
 ```sh
-git clone https://github.com/CPNV-KMI-I321/I321-StarterCode-4.git
-cd I321-StarterCode-4
+git clone https://github.com/CPNV-KMI-I321/I321-StarterCode-5.git
+cd I321-StarterCode-5
 ```
 
 ```sh
@@ -32,27 +32,26 @@ Les chemins de base sont relatifs au dossier de l'application. Ne pas reprendre 
 
 ## À réaliser
 
-La structure des deux API et les transactions locales sont fournies, à partir du comportement de l'étape 3.
-Le seul appel interservices est à compléter dans `pizzas-api/src/clients/ingredientsClient.js`.
-Sans cet appel, créer ou modifier une pizza répond **501** ; les lectures et le CRUD Ingrédients fonctionnent.
+Les deux microservices de l'étape 4 fonctionnent en local avec npm.
+Les Dockerfile et compose.yaml sont volontairement incomplets. Les conteneurs ne démarrent pas encore les API.
 
-1. Pour chaque identifiant, appeler `GET /api/ingredients/:id` avec `fetch`.
-2. Lire l'URL depuis `INGREDIENTS_API_URL` (par défaut http://localhost:3002).
-3. Appliquer `HTTP_TIMEOUT_MS` (par défaut 2000) avec AbortSignal.timeout.
-4. Transformer 404 en erreur métier 400, et une panne, un timeout ou une réponse invalide en 503.
-5. Vérifier que le JSON reçu contient l'identifiant demandé.
-6. Ne jamais accéder à la base Ingrédients depuis Pizzas, ni garder une transaction SQL ouverte pendant un appel HTTP.
-7. Dessiner les composants et la séquence avec la frontière réseau et les erreurs.
+1. Compléter chaque Dockerfile : copier les manifestes, installer avec npm ci, copier src, créer un dossier de données accessible à l'utilisateur node, choisir le port et démarrer le serveur.
+2. Compléter compose.yaml : ports, PORT, DB_PATH et INGREDIENTS_API_URL.
+3. Utiliser le nom DNS du service Ingrédients plutôt que localhost pour les échanges entre conteneurs.
+4. Ajouter un volume nommé par base SQLite et déclarer les volumes dans Compose.
+5. Ajouter un contrôle de santé `/health`, un ordre de démarrage adapté et une politique de redémarrage.
+6. Produire le diagramme de déploiement : hôte, réseau, ports, conteneurs et volumes.
 
-Commencer par lire `pizzas-api/src/services/pizzasService.js` pour voir où le client est appelé.
-Créer d'abord un ingrédient (`{"name":"Tomate","price":1}`), puis une pizza :
+Le résultat doit démarrer avec :
 
-```json
-{"name":"Margherita","price":14.5,"ingredientIds":[1]}
+```sh
+docker compose up --build -d
 ```
 
-Tester aussi une création quand seul Pizzas est démarré : le résultat final attendu est 503.
-La suppression distribuée des ingrédients n'est pas traitée dans ce laboratoire.
+Créer un ingrédient puis une pizza, exécuter `docker compose down`, puis `docker compose up -d`.
+Les données doivent toujours exister. Ne pas utiliser `--volumes` pour ce test manuel.
+`npm run test:api` vérifie les API locales ; `npm run test:docker` vérifie la communication et la persistance en conteneurs.
+Le test Docker utilise un projet temporaire et supprime uniquement ses propres conteneurs et volumes.
 
 ## Vérifier son travail
 
@@ -67,7 +66,7 @@ Ces tests ne valident pas la nouvelle étape.
 Ne pas modifier les assertions pour les faire passer. Avancer fonctionnalité par fonctionnalité et tester aussi avec Swagger.
 À l'étape 5, les tests d'acceptation nécessitent Docker démarré.
 
-Le diagramme demandé peut être produit dans `docs/Diagram.puml`.
+Le diagramme demandé peut être produit dans `docs/a-completer.puml`.
 Ce starter possède un historique indépendant du corrigé. Le corrigé sera publié par l'enseignant en fin de séance.
 
 ## Consulter le corrigé

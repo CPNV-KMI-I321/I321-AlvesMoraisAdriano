@@ -43,3 +43,13 @@ test('les deux API démarrent avec leur propre Swagger et leur propre base', asy
   const ingredient = await response.json();
   assert.equal((await request(ingredients, `/api/ingredients/${ingredient.id}`)).status, 200);
 });
+
+
+test('la communication HTTP de la séance précédente fonctionne', async () => {
+  const response = await request(ingredients, '/api/ingredients', 'POST', { name: 'Mozzarella', price: 2 });
+  const ingredient = await response.json();
+  const creation = await request(pizzas, '/api/pizzas', 'POST', {
+    name: 'Exemple', price: 12, ingredientIds: [ingredient.id]
+  });
+  assert.equal(creation.status, 201);
+});
