@@ -1,14 +1,67 @@
 services:
-  pizzas-api:
-    build: ./pizzas-api
-    ports:
-      - "${PIZZAS_PORT:-3001}:3001"
-    # TODO : environment, volume nommé, dépendance, contrôle de santé et redémarrage.
 
+  # Microservice de gestion des ingrédients.
   ingredients-api:
     build: ./ingredients-api
+
+    # Port de l'hôte : port du conteneur.
     ports:
       - "${INGREDIENTS_PORT:-3002}:3002"
-    # TODO : environment, volume nommé, contrôle de santé et redémarrage.
 
-# TODO : déclarer les deux volumes nommés.
+    environment:
+      PORT: "3002"
+      DB_PATH: ./data/ingredients.sqlite
+
+    # Conserver les données SQLite.
+    volumes:
+      - ingredients-data:/app/data
+
+    # Vérifier que l'API répond correctement.
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+    # Redémarrer automatiquement si nécessaire.
+    restart: unless-stopped
+
+  # Microservice de gestion des pizzas.
+  pizzas-api:
+    build: ./pizzas-api
+
+    ports:
+      - "${PIZZAS_PORT:-3001}:3001"
+
+    environment:
+      PORT: "3001"
+      DB_PATH: ./data/pizzas.sqlite
+
+      # Utiliser le DNS interne Docker.
+      INGREDIENTS_API_URL: http://ingredients-api:3002
+
+      # Délai maximal des appels HTTP.
+      HTTP_TIMEOUT_MS: "${HTTP_TIMEOUT_MS:-2000}"
+
+    volumes:
+      - pizzas-data:/app/data
+
+    # Attendre que le service Ingrédients soit sain.
+    depends_on:
+      ingredients-api:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+    restart: unless-stopped
+
+# Déclaration des volumes persistants.
+volumes:
+  ingredients-data:
+  pizzas-data:

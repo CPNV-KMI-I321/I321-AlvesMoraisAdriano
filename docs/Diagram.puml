@@ -1,3 +1,49 @@
+
 @startuml
-' TODO : produire le diagramme demandé dans le README.
+
+title Etape 05 - Déploiement Docker Compose
+
+left to right direction
+skinparam componentStyle rectangle
+
+actor "Client / Swagger" as Client
+
+node "Hôte Docker" {
+
+    frame "Réseau Docker Compose" {
+
+        node "ingredients-api\nNode.js 24 / Express\nPort 3002" as Ingredients {
+            component "GET /health" as HealthI
+            database "ingredients.sqlite" as DBI
+        }
+
+        node "pizzas-api\nNode.js 24 / Express\nPort 3001" as Pizzas {
+            component "GET /health" as HealthP
+            database "pizzas.sqlite" as DBP
+        }
+    }
+
+    folder "Volume ingredients-data\n/app/data" as VI
+    folder "Volume pizzas-data\n/app/data" as VP
+}
+
+Client --> Ingredients : HTTP localhost:3002
+Client --> Pizzas : HTTP localhost:3001
+
+Pizzas --> Ingredients : GET /api/ingredients/:id\nhttp://ingredients-api:3002
+
+Ingredients --> VI : Persistance SQLite
+Pizzas --> VP : Persistance SQLite
+
+note bottom of Ingredients
+    Healthcheck /health
+    restart: unless-stopped
+end note
+
+note bottom of Pizzas
+    Démarrage après Ingredients healthy
+    Healthcheck /health
+    restart: unless-stopped
+end note
+
 @enduml
