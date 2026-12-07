@@ -67,7 +67,7 @@ Ces tests ne valident pas la nouvelle étape.
 Ne pas modifier les assertions pour les faire passer. Avancer fonctionnalité par fonctionnalité et tester aussi avec Swagger.
 À l'étape 5, les tests d'acceptation nécessitent Docker démarré.
 
-Le diagramme demandé peut être produit dans `docs/a-completer.puml`.
+Le diagramme demandé peut être produit dans `docs/Diagram.puml`.
 Ce starter possède un historique indépendant du corrigé. Le corrigé sera publié par l'enseignant en fin de séance.
 
 ## Consulter le corrigé
